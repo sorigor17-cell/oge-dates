@@ -1,32 +1,14 @@
-const CACHE = "oge-dates-v3";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon.svg", "./data.js", "./app.js"];
-
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
-  self.skipWaiting();
-});
-
-self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(keys =>
-    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-  ));
-  self.clients.claim();
-});
-
-self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (e.request.mode === "navigate" || url.pathname.endsWith(".js") || url.pathname.endsWith(".html")) {
-    e.respondWith(
-      fetch(e.request).then(resp => {
-        const copy = resp.clone();
-        caches.open(CACHE).then(c => c.put(e.request, copy));
-        return resp;
-      }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
-    );
-  } else {
-    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
-  }
+const CACHE="oge-dates-v4";
+const FILES=["./","./index.html","./manifest.json","./icon.svg","./data-dates.js","./data-extra.js","./app.js"];
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
+self.addEventListener("fetch",e=>{
+ if(e.request.method!=="GET")return;
+ const u=new URL(e.request.url);
+ if(u.origin!==self.location.origin)return;
+ if(e.request.mode==="navigate"||u.pathname.endsWith(".js")||u.pathname.endsWith(".html")){
+  e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match("./index.html"))));
+ }else{
+  e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));
+ }
 });
